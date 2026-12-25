@@ -1,22 +1,8 @@
+﻿from board import ROWS, COLS, PLAYER, AI
 
-from board import ROWS, COLS, PLAYER, AI
 
-
-def evaluate_window(window, piece):
-    opponent = PLAYER if piece == AI else AI
-    score = 0
-
-    if window.count(piece) == 4:
-        score += 100
-    elif window.count(piece) == 3 and window.count(0) == 1:
-        score += 5
-    elif window.count(piece) == 2 and window.count(0) == 2:
-        score += 2
-
-    if window.count(opponent) == 3 and window.count(0) == 1:
-        score -= 4
-
-    return score
+def get_opponent(piece):
+    return PLAYER if piece == AI else AI
 
 
 def get_all_windows(board):
@@ -25,7 +11,7 @@ def get_all_windows(board):
     # Horizontal
     for row in range(ROWS):
         for col in range(COLS - 3):
-            windows.append(board[row][col:col + 4])
+            windows.append([board[row][col + i] for i in range(4)])
 
     # Vertical
     for col in range(COLS):
@@ -46,40 +32,64 @@ def get_all_windows(board):
 
 
 # H1: Basic Pattern Evaluation
-def heuristic_1(board, piece):
-    return sum(
-        evaluate_window(window, piece)
-        for window in get_all_windows(board)
-    )
+def evaluate_window(window, piece):
+    opponent = get_opponent(piece)
+    score = 0
 
+    own_count = window.count(piece)
+    opponent_count = window.count(opponent)
+    empty_count = window.count(0)
 
-# H2: Center Preference
-def heuristic_2(board, piece):
-    center = [board[row][COLS // 2] for row in range(ROWS)]
-    score = center.count(piece) * 10
+    if own_count == 4:
+        score += 100
+    elif own_count == 3 and empty_count == 1:
+        score += 5
+    elif own_count == 2 and empty_count == 2:
+        score += 2
 
-    score += sum(
-        evaluate_window(window, piece)
-        for window in get_all_windows(board)
-    )
+    if opponent_count == 3 and empty_count == 1:
+        score -= 4
 
     return score
 
 
+def heuristic_1(board, piece):
+    return sum(evaluate_window(w, piece) for w in get_all_windows(board))
+
+
+# H2: Center Preference
+def heuristic_2(board, piece):
+    center_col = COLS // 2
+
+    center_count = sum(
+        board[row][center_col] == piece
+        for row in range(ROWS)
+    )
+
+    return center_count * 10 + heuristic_1(board, piece)
+
+
 # H3: Threat-Based Evaluation
 def heuristic_3(board, piece):
-    opponent = PLAYER if piece == AI else AI
+    opponent = get_opponent(piece)
     score = 0
 
     for window in get_all_windows(board):
-        if window.count(piece) == 3 and window.count(0) == 1:
+        own_count = window.count(piece)
+        opponent_count = window.count(opponent)
+        empty_count = window.count(0)
+
+        if own_count == 4:
+            score += 10000
+        elif own_count == 3 and empty_count == 1:
             score += 100
+        elif own_count == 2 and empty_count == 2:
+            score += 10
 
-        if window.count(opponent) == 3 and window.count(0) == 1:
+        if opponent_count == 4:
+            score -= 10000
+        elif opponent_count == 3 and empty_count == 1:
             score -= 120
-
-        if window.count(piece) == 2 and window.count(0) == 2:
-            score += 5
 
     return score
 
@@ -90,4 +100,19 @@ def heuristic_4(board, piece):
     h2 = heuristic_2(board, piece)
     h3 = heuristic_3(board, piece)
 
-    return h1 + h2 + h3
+    return 1.0 * h1 + 1.5 * h2 + 1.2 * h3
+
+
+# Heuristic Selector
+def evaluate_board(board, piece, heuristic_id=4):
+    heuristics = {
+        1: heuristic_1,
+        2: heuristic_2,
+        3: heuristic_3,
+        4: heuristic_4
+    }
+
+    if heuristic_id not in heuristics:
+        raise ValueError("Invalid heuristic ID. Choose 1, 2, 3, or 4.")
+
+    return heuristics[heuristic_id](board, piece)
