@@ -1,7 +1,7 @@
-Heuristic 1,Heuristic 2,Games,H1 Wins,H2 Wins,Draws,H1 Win Rate (%),H2 Win Rate (%)
-Basic Pattern Evaluation,Center Preference,100,0,100,0,0,100
-Basic Pattern Evaluation,Threat-Based,100,0,100,0,0,100
-Basic Pattern Evaluation,Strategic Combined,100,50,50,0,50,50
-Center Preference,Threat-Based,100,100,0,0,100,0
-Center Preference,Strategic Combined,100,50,50,0,50,50
-Threat-Based,Strategic Combined,100,0,100,0,0,100
+Heuristic 1,Heuristic 2,Games,H1 Wins,H2 Wins,Draws,H1 Win Rate (%),H2 Win Rate (%),Draw Rate (%)
+Basic Pattern Evaluation,Center Preference,100,0,100,0,0.0,100.0,0.0
+Basic Pattern Evaluation,Threat-Based,100,0,100,0,0.0,100.0,0.0
+Basic Pattern Evaluation,Strategic Combined,100,50,50,0,50.0,50.0,0.0
+Center Preference,Threat-Based,100,100,0,0,100.0,0.0,0.0
+Center Preference,Strategic Combined,100,50,50,0,50.0,50.0,0.0
+Threat-Based,Strategic Combined,100,0,100,0,0.0,100.0,0.0
