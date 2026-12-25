@@ -115,7 +115,7 @@ def draw_header(subtitle="ARCADE EDITION"):
     draw_text("CONNECT FOUR", title_font, WHITE, WIDTH // 2, 65)
     draw_text(subtitle, subtitle_font, CYAN, WIDTH // 2, 112)
     draw_text(
-        "TWO PLAYERS  •  ONE BOARD  •  FOUR IN A ROW",
+        "TWO PLAYERS  â€¢  ONE BOARD  â€¢  FOUR IN A ROW",
         small_font, MUTED, WIDTH // 2, 143
     )
 
@@ -172,7 +172,7 @@ def draw_menu(mouse_pos):
     draw_button(two_player, "2 PLAYERS", RED,
                 two_player.collidepoint(mouse_pos))
 
-    draw_text("BROWSER EDITION  •  PYGAME + PYGBAG", small_font, MUTED,
+    draw_text("BROWSER EDITION  â€¢  PYGAME + PYGBAG", small_font, MUTED,
               WIDTH // 2, 805)
     return one_player, choose_strategy, two_player
 
@@ -211,7 +211,7 @@ def draw_strategy_page(mouse_pos):
 
     back_rect = pygame.Rect(425, 690, 200, 55)
     draw_button(back_rect, "BACK", (55, 60, 95), back_rect.collidepoint(mouse_pos))
-    draw_text("H1  •  H2  •  H3  •  H4", small_font, MUTED, WIDTH // 2, 785)
+    draw_text("H1  â€¢  H2  â€¢  H3  â€¢  H4", small_font, MUTED, WIDTH // 2, 785)
     return positions, back_rect
 
 # =========================================================
