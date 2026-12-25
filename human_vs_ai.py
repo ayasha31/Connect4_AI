@@ -1,6 +1,7 @@
 
 import math
 import pygame
+import sys
 
 from board import (
     ROWS,
@@ -129,16 +130,12 @@ def draw_glass_panel(rect, border_color, radius=18):
 def draw_background():
     screen.fill(BG)
 
-    # Decorative glowing circles
     pygame.draw.circle(screen, (24, 22, 65), (80, 100), 180)
     pygame.draw.circle(screen, (20, 40, 70), (970, 730), 210)
 
-    # Small background dots
     for x in range(30, WIDTH, 55):
         for y in range(25, HEIGHT, 55):
             pygame.draw.circle(screen, (30, 35, 65), (x, y), 1)
-
-
 
 
 # =========================================================
@@ -146,26 +143,44 @@ def draw_background():
 # =========================================================
 
 def choose_heuristic():
+
     options = [
-        (1, "H1 - BASIC PATTERN", "Evaluates groups of connected pieces.", (75, 125, 230)),
-        (2, "H2 - CENTER PREFERENCE", "Gives more importance to the center.", (25, 155, 190)),
-        (3, "H3 - THREAT-BASED", "Focuses on winning and blocking threats.", (190, 75, 115)),
-        (4, "H4 - STRATEGIC COMBINED", "Combines multiple evaluation strategies.", (125, 90, 220)),
+        (1, "H1 - BASIC PATTERN",
+         "Evaluates groups of connected pieces.", (75, 125, 230)),
+
+        (2, "H2 - CENTER PREFERENCE",
+         "Gives more importance to the center.", (25, 155, 190)),
+
+        (3, "H3 - THREAT-BASED",
+         "Focuses on winning and blocking threats.", (190, 75, 115)),
+
+        (4, "H4 - STRATEGIC COMBINED",
+         "Combines multiple evaluation strategies.", (125, 90, 220)),
     ]
 
     card_w, card_h = 370, 145
+
     positions = [
         pygame.Rect(125, 300, card_w, card_h),
         pygame.Rect(555, 300, card_w, card_h),
         pygame.Rect(125, 485, card_w, card_h),
         pygame.Rect(555, 485, card_w, card_h),
     ]
+
     back_button = pygame.Rect(425, 690, 200, 55)
 
     while True:
+
         draw_background()
 
-        draw_text("CHOOSE YOUR AI STRATEGY", title_font, WHITE, WIDTH // 2, 105)
+        draw_text(
+            "CHOOSE YOUR AI STRATEGY",
+            title_font,
+            WHITE,
+            WIDTH // 2,
+            105,
+        )
+
         draw_text(
             "Select how your AI opponent will think",
             subtitle_font,
@@ -176,29 +191,100 @@ def choose_heuristic():
 
         mouse_pos = pygame.mouse.get_pos()
 
-        for (number, heading, description, color), rect in zip(options, positions):
-            hovered = rect.collidepoint(mouse_pos)
-            panel_color = tuple(min(channel + 18, 255) for channel in color) if hovered else color
+        for (number, heading, description, color), rect in zip(
+            options, positions
+        ):
 
-            # Card shadow and glass-style card
-            pygame.draw.rect(screen, (4, 6, 18), rect.move(0, 7), border_radius=20)
-            pygame.draw.rect(screen, (27, 31, 65), rect, border_radius=20)
-            pygame.draw.rect(screen, panel_color, rect, width=2, border_radius=20)
+            hovered = rect.collidepoint(mouse_pos)
+
+            panel_color = (
+                tuple(min(channel + 18, 255) for channel in color)
+                if hovered else color
+            )
+
+            pygame.draw.rect(
+                screen,
+                (4, 6, 18),
+                rect.move(0, 7),
+                border_radius=20,
+            )
+
+            pygame.draw.rect(
+                screen,
+                (27, 31, 65),
+                rect,
+                border_radius=20,
+            )
+
+            pygame.draw.rect(
+                screen,
+                panel_color,
+                rect,
+                width=2,
+                border_radius=20,
+            )
 
             number_circle = (rect.x + 55, rect.y + 53)
-            pygame.draw.circle(screen, panel_color, number_circle, 27)
-            draw_text(str(number), heading_font, WHITE, *number_circle)
 
-            draw_text(heading, heading_font, WHITE, rect.x + 215, rect.y + 48)
-            draw_text(description, small_font, MUTED, rect.x + 215, rect.y + 82)
+            pygame.draw.circle(
+                screen,
+                panel_color,
+                number_circle,
+                27,
+            )
 
-            draw_text("CLICK TO SELECT", small_font, CYAN, rect.centerx, rect.bottom - 22)
+            draw_text(
+                str(number),
+                heading_font,
+                WHITE,
+                *number_circle,
+            )
 
-        # Back button returns to the main menu (the launcher)
+            draw_text(
+                heading,
+                heading_font,
+                WHITE,
+                rect.x + 215,
+                rect.y + 48,
+            )
+
+            draw_text(
+                description,
+                small_font,
+                MUTED,
+                rect.x + 215,
+                rect.y + 82,
+            )
+
+            draw_text(
+                "CLICK TO SELECT",
+                small_font,
+                CYAN,
+                rect.centerx,
+                rect.bottom - 22,
+            )
+
+        # Back button
         back_hover = back_button.collidepoint(mouse_pos)
-        back_color = (85, 90, 125) if back_hover else (55, 60, 95)
-        pygame.draw.rect(screen, back_color, back_button, border_radius=15)
-        draw_text("BACK", heading_font, WHITE, back_button.centerx, back_button.centery)
+
+        back_color = (
+            (85, 90, 125) if back_hover else (55, 60, 95)
+        )
+
+        pygame.draw.rect(
+            screen,
+            back_color,
+            back_button,
+            border_radius=15,
+        )
+
+        draw_text(
+            "BACK",
+            heading_font,
+            WHITE,
+            back_button.centerx,
+            back_button.centery,
+        )
 
         draw_text(
             "H1  •  H2  •  H3  •  H4",
@@ -212,22 +298,31 @@ def choose_heuristic():
         clock.tick(60)
 
         for event in pygame.event.get():
+
             if event.type == pygame.QUIT:
                 return None
 
             if event.type == pygame.KEYDOWN:
+
                 if event.key == pygame.K_ESCAPE:
                     return None
+
                 if pygame.K_1 <= event.key <= pygame.K_4:
                     return event.key - pygame.K_0
 
-            if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                for (number, _, _, _), rect in zip(options, positions):
-                    if rect.collidepoint(event.pos):
-                        return number
+            if event.type == pygame.MOUSEBUTTONDOWN:
 
-                if back_button.collidepoint(event.pos):
-                    return None
+                if event.button == 1:
+
+                    for (number, _, _, _), rect in zip(
+                        options, positions
+                    ):
+
+                        if rect.collidepoint(event.pos):
+                            return number
+
+                    if back_button.collidepoint(event.pos):
+                        return None
 
 
 # =========================================================
@@ -235,6 +330,7 @@ def choose_heuristic():
 # =========================================================
 
 def draw_header():
+
     draw_text(
         "CONNECT FOUR",
         title_font,
@@ -265,6 +361,7 @@ def draw_header():
 # =========================================================
 
 def draw_player_cards(turn, game_over):
+
     human_active = turn == PLAYER and not game_over
     ai_active = turn == AI and not game_over
 
@@ -330,6 +427,7 @@ def draw_player_cards(turn, game_over):
 # =========================================================
 
 def draw_status(message):
+
     draw_glass_panel(
         (250, 270, 550, 42),
         CYAN_DARK,
@@ -350,6 +448,7 @@ def draw_status(message):
 # =========================================================
 
 def draw_board_shadow():
+
     shadow = pygame.Surface(
         (BOARD_WIDTH + 35, BOARD_HEIGHT + 35),
         pygame.SRCALPHA,
@@ -374,6 +473,7 @@ def draw_board_shadow():
 # =========================================================
 
 def create_board_layer():
+
     layer = pygame.Surface(
         (BOARD_WIDTH, BOARD_HEIGHT),
         pygame.SRCALPHA,
@@ -386,9 +486,9 @@ def create_board_layer():
         border_radius=22,
     )
 
-    # Clear circular holes
     for row in range(ROWS):
         for col in range(COLS):
+
             x = col * CELL + CELL // 2
             y = row * CELL + CELL // 2
 
@@ -399,7 +499,6 @@ def create_board_layer():
                 RADIUS + 3,
             )
 
-    # Board border
     pygame.draw.rect(
         layer,
         BOARD_BORDER,
@@ -419,8 +518,10 @@ BOARD_LAYER = create_board_layer()
 # =========================================================
 
 def draw_empty_holes():
+
     for row in range(ROWS):
         for col in range(COLS):
+
             x = BOARD_X + col * CELL + CELL // 2
             y = BOARD_Y + row * CELL + CELL // 2
 
@@ -445,14 +546,15 @@ def draw_empty_holes():
 # =========================================================
 
 def draw_disc(x, y, piece, radius=RADIUS):
+
     if piece == PLAYER:
         main_color = RED
         dark_color = RED_DARK
+
     else:
         main_color = YELLOW
         dark_color = YELLOW_DARK
 
-    # Shadow
     pygame.draw.circle(
         screen,
         (5, 5, 15),
@@ -460,7 +562,6 @@ def draw_disc(x, y, piece, radius=RADIUS):
         radius,
     )
 
-    # Main disc
     pygame.draw.circle(
         screen,
         dark_color,
@@ -475,7 +576,6 @@ def draw_disc(x, y, piece, radius=RADIUS):
         radius - 3,
     )
 
-    # Highlight
     pygame.draw.circle(
         screen,
         (255, 255, 255),
@@ -497,8 +597,10 @@ def draw_disc(x, y, piece, radius=RADIUS):
 # =========================================================
 
 def draw_placed_pieces(board):
+
     for row in range(ROWS):
         for col in range(COLS):
+
             piece = board[row][col]
 
             if piece == 0:
@@ -515,12 +617,13 @@ def draw_placed_pieces(board):
 # =========================================================
 
 def draw_hover(board, mouse_x):
-    col = mouse_x // 1
 
     col = (pygame.mouse.get_pos()[0] - BOARD_X) // CELL
 
     if 0 <= col < COLS:
+
         if col in get_valid_locations(board):
+
             x = BOARD_X + col * CELL + CELL // 2
             y = BOARD_Y - 28
 
@@ -539,6 +642,7 @@ def draw_game(
     falling_disc=None,
     game_over=False,
 ):
+
     draw_background()
     draw_header()
     draw_player_cards(turn, game_over)
@@ -548,23 +652,29 @@ def draw_game(
     draw_empty_holes()
 
     # Draw pieces before the board layer.
-    # The discs appear through the transparent holes.
     draw_placed_pieces(board)
 
-    # Falling disc also appears behind the board.
+    # Falling disc
     if falling_disc is not None:
+
         x, y, piece = falling_disc
         draw_disc(x, y, piece)
 
     # Hover preview
     if hover_col is not None and not game_over:
+
         if 0 <= hover_col < COLS:
+
             x = BOARD_X + hover_col * CELL + CELL // 2
             y = BOARD_Y - 28
+
             draw_disc(x, y, PLAYER, radius=25)
 
-    # Board layer goes on top of the discs.
-    screen.blit(BOARD_LAYER, (BOARD_X, BOARD_Y))
+    # Board layer on top
+    screen.blit(
+        BOARD_LAYER,
+        (BOARD_X, BOARD_Y),
+    )
 
     # Footer
     draw_text(
@@ -591,7 +701,6 @@ def draw_game(
         875,
     )
 
-    # Winner/tie overlay must be drawn last.
     if game_over:
         draw_result_overlay(message)
 
@@ -603,6 +712,7 @@ def draw_game(
 # =========================================================
 
 def draw_result_overlay(message):
+
     overlay = pygame.Surface(
         (BOARD_WIDTH, BOARD_HEIGHT),
         pygame.SRCALPHA,
@@ -644,14 +754,17 @@ def draw_result_overlay(message):
     screen.blit(card, (card_x, card_y))
 
     if "YOU WIN" in message:
+
         result_color = RED
         heading = "YOU WIN!"
 
     elif "AI WINS" in message:
+
         result_color = YELLOW
         heading = "AI WINS!"
 
     else:
+
         result_color = CYAN
         heading = "IT'S A TIE!"
 
@@ -685,6 +798,7 @@ def draw_result_overlay(message):
 # =========================================================
 
 def animate_drop(board, col, piece):
+
     row = get_next_open_row(board, col)
 
     if row is None:
@@ -701,6 +815,7 @@ def animate_drop(board, col, piece):
     start_time = pygame.time.get_ticks()
 
     while True:
+
         current_time = pygame.time.get_ticks()
 
         progress = min(
@@ -708,16 +823,17 @@ def animate_drop(board, col, piece):
             1,
         )
 
-        # Smooth falling animation
         eased = 1 - (1 - progress) ** 3
 
         y = start_y + distance * eased
 
         for event in pygame.event.get():
+
             if event.type == pygame.QUIT:
                 return "quit"
 
             if event.type == pygame.KEYDOWN:
+
                 if event.key == pygame.K_ESCAPE:
                     return "quit"
 
@@ -741,6 +857,7 @@ def animate_drop(board, col, piece):
 # =========================================================
 
 def restart_game():
+
     return (
         create_board(),
         PLAYER,
@@ -755,11 +872,13 @@ def restart_game():
 # =========================================================
 
 def main():
+
     board, turn, message, game_over, ai_start_time = restart_game()
 
     running = True
 
     while running:
+
         clock.tick(60)
 
         mouse_x, mouse_y = pygame.mouse.get_pos()
@@ -772,6 +891,7 @@ def main():
             and BOARD_X <= mouse_x < BOARD_X + BOARD_WIDTH
             and BOARD_Y <= mouse_y < BOARD_Y + BOARD_HEIGHT
         ):
+
             hover_col = (mouse_x - BOARD_X) // CELL
 
         # ---------------------------------------------
@@ -789,6 +909,7 @@ def main():
                     running = False
 
                 if event.key == pygame.K_r:
+
                     board, turn, message, game_over, ai_start_time = (
                         restart_game()
                     )
@@ -799,12 +920,14 @@ def main():
                 and turn == PLAYER
                 and not game_over
             ):
+
                 mouse_x, mouse_y = event.pos
 
                 if (
                     BOARD_X <= mouse_x < BOARD_X + BOARD_WIDTH
                     and BOARD_Y <= mouse_y < BOARD_Y + BOARD_HEIGHT
                 ):
+
                     col = (mouse_x - BOARD_X) // CELL
 
                     if col in get_valid_locations(board):
@@ -816,6 +939,7 @@ def main():
                         )
 
                         if result == "quit":
+
                             running = False
                             break
 
@@ -830,15 +954,18 @@ def main():
 
                         # Check human win
                         if winning_move(board, PLAYER):
+
                             message = "YOU WIN! PRESS R TO PLAY AGAIN"
                             game_over = True
 
                         # Check tie
                         elif len(get_valid_locations(board)) == 0:
+
                             message = "DRAW! PRESS R TO PLAY AGAIN"
                             game_over = True
 
                         else:
+
                             turn = AI
                             message = "AI IS THINKING..."
                             ai_start_time = pygame.time.get_ticks()
@@ -870,7 +997,7 @@ def main():
                         AI,
                     )
 
-                    # Fallback if minimax returns invalid column
+                    # Fallback if Minimax returns invalid column
                     if col not in valid_locations:
                         col = valid_locations[0]
 
@@ -881,6 +1008,7 @@ def main():
                     )
 
                     if result == "quit":
+
                         running = False
                         break
 
@@ -895,15 +1023,18 @@ def main():
 
                     # Check AI win
                     if winning_move(board, AI):
+
                         message = "AI WINS! PRESS R TO PLAY AGAIN"
                         game_over = True
 
                     # Check tie
                     elif len(get_valid_locations(board)) == 0:
+
                         message = "DRAW! PRESS R TO PLAY AGAIN"
                         game_over = True
 
                     else:
+
                         turn = PLAYER
                         message = "YOUR TURN - CHOOSE A COLUMN"
 
@@ -927,10 +1058,37 @@ def main():
 # =========================================================
 
 if __name__ == "__main__":
-    selected_heuristic = choose_heuristic()
 
-    if selected_heuristic is not None:
-        HEURISTIC_ID = selected_heuristic
-        main()
+    # Direct launch from menu.py with a heuristic argument.
+    # Example: python human_vs_ai.py 4 starts H4 immediately.
+
+    if len(sys.argv) > 1:
+
+        try:
+
+            selected_heuristic = int(sys.argv[1])
+
+            if selected_heuristic not in (1, 2, 3, 4):
+                raise ValueError("Heuristic must be between 1 and 4.")
+
+            HEURISTIC_ID = selected_heuristic
+
+            main()
+
+        except ValueError as error:
+
+            print("Invalid AI strategy:", error)
+
+    else:
+
+        # Direct launch without an argument opens the
+        # graphical H1-H4 selection screen.
+
+        selected_heuristic = choose_heuristic()
+
+        if selected_heuristic is not None:
+
+            HEURISTIC_ID = selected_heuristic
+            main()
 
     pygame.quit()
