@@ -115,7 +115,7 @@ def draw_header(subtitle="ARCADE EDITION"):
     draw_text("CONNECT FOUR", title_font, WHITE, WIDTH // 2, 65)
     draw_text(subtitle, subtitle_font, CYAN, WIDTH // 2, 112)
     draw_text(
-        "TWO PLAYERS  ‚Ä¢  ONE BOARD  ‚Ä¢  FOUR IN A ROW",
+        "TWO PLAYERS  ï  ONE BOARD  ï  FOUR IN A ROW",
         small_font, MUTED, WIDTH // 2, 143
     )
 
@@ -172,7 +172,7 @@ def draw_menu(mouse_pos):
     draw_button(two_player, "2 PLAYERS", RED,
                 two_player.collidepoint(mouse_pos))
 
-    draw_text("BROWSER EDITION  ‚Ä¢  PYGAME + PYGBAG", small_font, MUTED,
+    draw_text("BROWSER EDITION  ï  PYGAME + PYGBAG", small_font, MUTED,
               WIDTH // 2, 805)
     return one_player, choose_strategy, two_player
 
@@ -211,7 +211,7 @@ def draw_strategy_page(mouse_pos):
 
     back_rect = pygame.Rect(425, 690, 200, 55)
     draw_button(back_rect, "BACK", (55, 60, 95), back_rect.collidepoint(mouse_pos))
-    draw_text("H1  ‚Ä¢  H2  ‚Ä¢  H3  ‚Ä¢  H4", small_font, MUTED, WIDTH // 2, 785)
+    draw_text("H1  ï  H2  ï  H3  ï  H4", small_font, MUTED, WIDTH // 2, 785)
     return positions, back_rect
 
 # =========================================================
@@ -347,8 +347,8 @@ def draw_game(mouse_pos):
 
     menu_rect = pygame.Rect(28, 35, 105, 38)
     restart_rect = pygame.Rect(WIDTH - 133, 35, 105, 38)
-    for rect, label, color in ((menu_rect, "‚Üê MENU", CYAN),
-                               (restart_rect, "‚Üª RESTART", PURPLE)):
+    for rect, label, color in ((menu_rect, "? MENU", CYAN),
+                               (restart_rect, "? RESTART", PURPLE)):
         hovered = rect.collidepoint(mouse_pos)
         pygame.draw.rect(screen, (45, 42, 88) if hovered else (30, 32, 70),
                          rect, border_radius=12)
